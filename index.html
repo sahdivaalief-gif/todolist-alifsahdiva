@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIXEL QUEST - Edisi Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #1a1a2e;
+            image-rendering: pixelated;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            /* Paksa arah teks dari kiri ke kanan di seluruh aplikasi */
+            direction: ltr !important;
+            unicode-bidi: bidi-override !important;
+        }
+
+        .pixel-border {
+            border: 4px solid #fff;
+            box-shadow: -4px 0 0 0 #000, 4px 0 0 0 #000, 0 -4px 0 0 #000, 0 4px 0 0 #000;
+        }
+
+        .pixel-button {
+            background-color: #e5b533;
+            color: #000;
+            border: 4px solid #000;
+            padding: 10px;
+            box-shadow: inset -4px -4px 0 0 #b38c21;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 8px;
+        }
+
+        .pixel-button:active {
+            box-shadow: inset 4px 4px 0 0 #b38c21;
+            transform: translateY(2px);
+        }
+
+        .pixel-input {
+            background-color: #16213e;
+            border: 4px solid #fff;
+            color: #fff;
+            padding: 12px;
+            font-size: 8px;
+            outline: none;
+            width: 100%;
+            /* Pastikan input tidak terbalik */
+            direction: ltr !important;
+            text-align: left !important;
+            unicode-bidi: normal !important;
+        }
+
+        .sidebar { background-color: #0f3460; border-right: 6px solid #000; }
+
+        .nav-item {
+            padding: 15px;
+            margin: 8px 0;
+            border: 4px solid transparent;
+            cursor: pointer;
+            font-size: 7px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            direction: ltr !important;
+        }
+
+        .nav-item.active {
+            background-color: #e94560;
+            border: 4px solid #fff;
+            box-shadow: 4px 4px 0 0 #000;
+        }
+
+        .quest-card {
+            background: #16213e;
+            border: 4px solid #fff;
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: 4px 4px 0 0 #000;
+            direction: ltr !important;
+            text-align: left !important;
+        }
+
+        .quest-card.failed { border-color: #ff2e63; opacity: 0.8; }
+        .quest-card.done { border-color: #4ecca3; opacity: 0.7; }
+
+        .hp-bar { height: 18px; background: #000; border: 2px solid #fff; }
+        .hp-fill { height: 100%; background: #ff2e63; transition: width 0.3s; }
+
+        #profileModal {
+            background-color: rgba(0, 0, 0, 0.9);
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hidden-page { display: none !important; }
+        
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .bounce { animation: bounce 1s infinite; }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <!-- MODAL PROFIL DEVELOPER -->
+    <div id="profileModal">
+        <div class="pixel-border p-8 bg-[#0f3460] max-w-sm w-full relative">
+            <button onclick="closeProfile()" class="absolute top-2 right-2 text-red-500 hover:text-white">
+                <i class="fas fa-times-circle text-xl"></i>
+            </button>
+            <h3 class="text-yellow-400 text-[10px] mb-6 border-b-4 border-white pb-2 text-center uppercase">Data Developer</h3>
+            <div class="space-y-4 text-[7px] leading-relaxed">
+                <div><span class="text-blue-400">NAMA:</span> Sahdiva Alieffinza Ardhana</div>
+                <div><span class="text-blue-400">KELAS:</span> XI</div>
+                <div><span class="text-blue-400">JURUSAN:</span> TJKT</div>
+                <div><span class="text-blue-400">TTL:</span> Djakarta, 24 Maret 2009</div>
+            </div>
+            <button onclick="closeProfile()" class="w-full pixel-button mt-6">TUTUP</button>
+        </div>
+    </div>
+
+    <!-- HALAMAN LOGIN -->
+    <div id="loginApp" class="w-full max-w-md p-6 z-50">
+        <div class="text-center mb-10">
+            <i class="fas fa-terminal text-5xl text-yellow-400 mb-6 bounce"></i>
+            <h1 class="text-xl mb-2">PIXEL QUEST</h1>
+            <p class="text-[8px] text-blue-400 tracking-widest uppercase">Pintu Masuk</p>
+        </div>
+        <div class="pixel-border p-8 bg-[#0f3460] space-y-4">
+            <form id="authForm" class="space-y-4">
+                <input type="text" id="userInput" required class="pixel-input" placeholder="ID PEMAIN" autocomplete="off">
+                <input type="password" id="passInput" required class="pixel-input" placeholder="KATA SANDI">
+                <div id="authError" class="hidden text-red-500 text-[7px] text-center bg-black p-2 border-2 border-red-500 uppercase">Akses Ditolak!</div>
+                <button type="submit" class="w-full pixel-button">MASUK GAME</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DASHBOARD UTAMA -->
+    <div id="dashboardApp" class="hidden-page fixed inset-0 flex overflow-hidden">
+        
+        <aside class="sidebar w-64 flex flex-col p-6 space-y-6">
+            <div class="text-center border-b-4 border-white pb-6">
+                <div class="w-16 h-16 bg-gray-800 border-4 border-white mx-auto mb-4 flex items-center justify-center overflow-hidden">
+                    <i id="userIcon" class="fas fa-user-ninja text-2xl"></i>
+                </div>
+                <div id="playerDisplay" class="text-[8px] text-yellow-400 mb-1 truncate uppercase">PEMAIN</div>
+                <div id="levelTag" class="text-[7px] bg-white text-black px-1 inline-block uppercase">LVL: -</div>
+            </div>
+
+            <div>
+                <div class="text-[7px] uppercase text-white/50 mb-2">Poin HP</div>
+                <div class="hp-bar mb-2"><div id="hpFill" class="hp-fill" style="width: 100%"></div></div>
+                <div class="text-[8px] text-yellow-300 uppercase">GOLD: <span id="goldCount">0</span></div>
+            </div>
+
+            <nav class="flex-1 py-4">
+                <div id="btnDashboard" class="nav-item active" onclick="nav('dashboard')"><i class="fas fa-th-large"></i> <span>DASHBOARD</span></div>
+                <div id="btnQuest" class="nav-item" onclick="nav('quest')"><i class="fas fa-scroll"></i> <span>DAFTAR QUEST</span></div>
+                <div id="btnFailed" class="nav-item" onclick="nav('failed')"><i class="fas fa-skull"></i> <span>MISI GAGAL</span></div>
+            </nav>
+
+            <button id="logoutBtn" class="text-[7px] text-red-400 hover:text-white flex items-center gap-2 uppercase mt-auto">
+                <i class="fas fa-door-open"></i> KELUAR GAME
+            </button>
+        </aside>
+
+        <main class="flex-1 bg-[#1a1a2e] overflow-y-auto p-8 relative">
+            
+            <!-- VIEW: DASHBOARD -->
+            <div id="viewDashboard" class="max-w-4xl mx-auto space-y-8">
+                <header class="border-b-4 border-white pb-4">
+                    <h2 class="text-lg uppercase">Status Petualangan</h2>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Update: Profil Developer -->
+                    <div onclick="openProfile()" class="pixel-border p-4 bg-[#0f3460] cursor-pointer hover:bg-blue-900 flex items-center gap-4 border-yellow-400">
+                        <i class="fas fa-laptop-code text-2xl text-yellow-400"></i>
+                        <div><div class="text-[7px] text-yellow-400 uppercase">Profil Developer</div><div class="text-[8px]">KLIK UNTUK DETAIL</div></div>
+                    </div>
+                    <div class="pixel-border p-4 bg-[#0f3460] flex items-center justify-between">
+                        <div class="text-[7px] text-green-400 uppercase">Quest Selesai</div>
+                        <div id="statCompleted" class="text-xl">0</div>
+                    </div>
+                    <div class="pixel-border p-4 bg-[#0f3460] flex items-center justify-between">
+                        <div class="text-[7px] text-pink-400 uppercase">Quest Aktif</div>
+                        <div id="statActive" class="text-xl">0</div>
+                    </div>
+                    <div onclick="nav('failed')" class="pixel-border p-4 bg-red-900/50 cursor-pointer hover:bg-red-800 flex items-center justify-between">
+                        <div class="text-[7px] text-white uppercase">Quest Gagal</div>
+                        <div id="statFailed" class="text-xl">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: QUEST -->
+            <div id="viewQuest" class="hidden-page max-w-4xl mx-auto space-y-8">
+                <header class="border-b-4 border-white pb-4">
+                    <h2 class="text-lg uppercase">Quest Log</h2>
+                </header>
+                
+                <div class="pixel-border p-6 bg-[#0f3460] space-y-4">
+                    <div>
+                        <label class="text-[7px] block mb-2 uppercase">Judul Misi:</label>
+                        <input type="text" id="questInput" class="pixel-input" placeholder="Apa misi Anda?" autocomplete="off">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[7px] block mb-2 uppercase">Tanggal:</label>
+                            <input type="date" id="dateInput" class="pixel-input">
+                        </div>
+                        <div>
+                            <label class="text-[7px] block mb-2 uppercase">Waktu:</label>
+                            <!-- Input teks bebas untuk waktu -->
+                            <input type="text" id="timeInput" class="pixel-input" placeholder="Contoh: Jam 8 Pagi" autocomplete="off">
+                        </div>
+                    </div>
+                    <button id="addQuestBtn" class="w-full pixel-button">TAMBAH KE LOG</button>
+                </div>
+
+                <div id="questContainer" class="mt-8"></div>
+                <div id="emptyQuest" class="text-center py-10 text-white/20 text-[7px] uppercase">Tidak ada misi yang aktif</div>
+            </div>
+
+            <!-- VIEW: FAILED -->
+            <div id="viewFailed" class="hidden-page max-w-4xl mx-auto space-y-8">
+                <header class="border-b-4 border-red-500 pb-4">
+                    <h2 class="text-lg text-red-500 uppercase">Riwayat Kegagalan</h2>
+                </header>
+                <div id="failedContainer" class="mt-8"></div>
+                <div id="emptyFailed" class="text-center py-10 text-white/20 text-[7px] uppercase">Bagus! Riwayat Anda bersih.</div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const USERS = {
+            'admin': { pass: 'Admien', level: 'MODERATOR', gold: Infinity, icon: 'fa-user-crown' },
+            'sahdiva alieffinza ardhana': { pass: 'SahdivA24', level: 'USER1', gold: 1000, icon: 'fa-user-ninja' },
+            'user': { pass: 'oeser', level: 'USER2', gold: 1000, icon: 'fa-user-astronaut' }
+        };
+
+        let currentSession = null;
+        let activeTasks = [];
+        let defeatedTasks = [];
+        let playerGold = 0;
+
+        const el = {
+            loginApp: document.getElementById('loginApp'),
+            dashboardApp: document.getElementById('dashboardApp'),
+            authForm: document.getElementById('authForm'),
+            playerDisplay: document.getElementById('playerDisplay'),
+            levelTag: document.getElementById('levelTag'),
+            goldCount: document.getElementById('goldCount'),
+            userIcon: document.getElementById('userIcon'),
+            viewDashboard: document.getElementById('viewDashboard'),
+            viewQuest: document.getElementById('viewQuest'),
+            viewFailed: document.getElementById('viewFailed'),
+            questInput: document.getElementById('questInput'),
+            dateInput: document.getElementById('dateInput'),
+            timeInput: document.getElementById('timeInput'),
+            addQuestBtn: document.getElementById('addQuestBtn'),
+            questContainer: document.getElementById('questContainer'),
+            failedContainer: document.getElementById('failedContainer'),
+            hpFill: document.getElementById('hpFill'),
+            statCompleted: document.getElementById('statCompleted'),
+            statActive: document.getElementById('statActive'),
+            statFailed: document.getElementById('statFailed'),
+            profileModal: document.getElementById('profileModal'),
+            emptyQuest: document.getElementById('emptyQuest'),
+            emptyFailed: document.getElementById('emptyFailed'),
+            logoutBtn: document.getElementById('logoutBtn')
+        };
+
+        // Reset Tanggal
+        el.dateInput.value = new Date().toISOString().split('T')[0];
+
+        // Login
+        el.authForm.onsubmit = (e) => {
+            e.preventDefault();
+            const u = document.getElementById('userInput').value.trim().toLowerCase();
+            const p = document.getElementById('passInput').value;
+            
+            if (USERS[u] && USERS[u].pass === p) {
+                currentSession = USERS[u];
+                playerGold = currentSession.gold;
+                el.playerDisplay.textContent = u.toUpperCase();
+                el.levelTag.textContent = `LVL: ${currentSession.level}`;
+                el.userIcon.className = `fas ${currentSession.icon} text-2xl`;
+                
+                refreshUI();
+                el.loginApp.classList.add('hidden-page');
+                el.dashboardApp.classList.remove('hidden-page');
+                nav('dashboard');
+            } else {
+                document.getElementById('authError').classList.remove('hidden');
+                setTimeout(() => document.getElementById('authError').classList.add('hidden'), 2000);
+            }
+        };
+
+        // Logout
+        el.logoutBtn.onclick = () => {
+            currentSession = null;
+            activeTasks = [];
+            defeatedTasks = [];
+            playerGold = 0;
+            el.dashboardApp.classList.add('hidden-page');
+            el.loginApp.classList.remove('hidden-page');
+            el.authForm.reset();
+        };
+
+        window.nav = (view) => {
+            el.viewDashboard.classList.add('hidden-page');
+            el.viewQuest.classList.add('hidden-page');
+            el.viewFailed.classList.add('hidden-page');
+            document.getElementById('btnDashboard').classList.remove('active');
+            document.getElementById('btnQuest').classList.remove('active');
+            document.getElementById('btnFailed').classList.remove('active');
+
+            if(view === 'dashboard') {
+                el.viewDashboard.classList.remove('hidden-page');
+                document.getElementById('btnDashboard').classList.add('active');
+            } else if(view === 'quest') {
+                el.viewQuest.classList.remove('hidden-page');
+                document.getElementById('btnQuest').classList.add('active');
+            } else {
+                el.viewFailed.classList.remove('hidden-page');
+                document.getElementById('btnFailed').classList.add('active');
+            }
+            refreshUI();
+        };
+
+        function refreshUI() {
+            el.goldCount.textContent = playerGold === Infinity ? 'INF' : playerGold.toLocaleString();
+            el.statCompleted.textContent = activeTasks.filter(q => q.done).length;
+            el.statActive.textContent = activeTasks.filter(q => !q.done).length;
+            el.statFailed.textContent = defeatedTasks.length;
+
+            const active = activeTasks.filter(q => !q.done).length;
+            el.hpFill.style.width = activeTasks.length ? `${Math.max(5, 100 - (active * 15))}%` : "100%";
+
+            renderQuestList();
+            renderFailedList();
+        }
+
+        function renderQuestList() {
+            el.questContainer.innerHTML = '';
+            el.emptyQuest.classList.toggle('hidden', activeTasks.length > 0);
+            activeTasks.forEach((q, i) => {
+                const card = document.createElement('div');
+                card.className = `quest-card flex items-center justify-between ${q.done ? 'done' : ''}`;
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <button onclick="toggleQuest(${i})" class="w-6 h-6 border-2 border-white bg-black flex items-center justify-center">
+                            ${q.done ? '<i class="fas fa-check text-[10px]"></i>' : ''}
+                        </button>
+                        <div class="flex flex-col text-left">
+                            <span class="text-[7px] ${q.done ? 'line-through opacity-50' : ''}">${q.text}</span>
+                            <span class="text-[5px] text-yellow-300 mt-1">BATAS: ${q.deadline}</span>
+                        </div>
+                    </div>
+                    <button onclick="failQuest(${i})" class="text-red-500 text-[10px]"><i class="fas fa-times-circle"></i></button>
+                `;
+                el.questContainer.appendChild(card);
+            });
+        }
+
+        function renderFailedList() {
+            el.failedContainer.innerHTML = '';
+            el.emptyFailed.classList.toggle('hidden', defeatedTasks.length > 0);
+            defeatedTasks.forEach(q => {
+                const card = document.createElement('div');
+                card.className = 'quest-card failed flex flex-col gap-2';
+                card.innerHTML = `
+                    <div class="text-[6px] text-red-500 uppercase tracking-tighter">MISSION FAILED</div>
+                    <div class="text-[8px]">${q.text}</div>
+                    <div class="text-[5px] text-white/30 uppercase">TARGET AWAL: ${q.deadline}</div>
+                `;
+                el.failedContainer.appendChild(card);
+            });
+        }
+
+        el.addQuestBtn.onclick = () => {
+            const val = el.questInput.value.trim();
+            const date = el.dateInput.value;
+            const time = el.timeInput.value.trim() || "BEBAS";
+            
+            if(val && date) {
+                activeTasks.unshift({ text: val, done: false, deadline: `${date} | ${time}` });
+                el.questInput.value = '';
+                el.timeInput.value = '';
+                refreshUI();
+            }
+        };
+
+        window.toggleQuest = (i) => {
+            activeTasks[i].done = !activeTasks[i].done;
+            if(playerGold !== Infinity) playerGold += activeTasks[i].done ? 500 : -500;
+            refreshUI();
+        };
+
+        window.failQuest = (i) => {
+            const q = activeTasks[i];
+            if(!q.done && playerGold !== Infinity) playerGold = Math.max(0, playerGold - 200);
+            defeatedTasks.unshift(q);
+            activeTasks.splice(i, 1);
+            refreshUI();
+        };
+
+        window.openProfile = () => el.profileModal.style.display = 'flex';
+        window.closeProfile = () => el.profileModal.style.display = 'none';
+
+    </script>
+</body>
+</html>
